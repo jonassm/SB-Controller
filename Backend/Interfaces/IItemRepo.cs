@@ -10,4 +10,6 @@ public interface IItemRepo
 
     public List<Item> GetAllItems();
 
+    public List<Item> GetAllStock();
+
 }

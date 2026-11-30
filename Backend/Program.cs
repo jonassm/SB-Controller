@@ -25,6 +25,7 @@ builder.Services.AddSwaggerGen();
 
 builder.Services.AddSingleton<IUserRepo, UserRepository>();
 builder.Services.AddSingleton<IItemRepo, ItemRepository>();
+builder.Services.AddSingleton<IStorRepo, StorageRepository>();
 //Modul 15 note. Vi laver et repo objekt serveren bruger.
 
 
