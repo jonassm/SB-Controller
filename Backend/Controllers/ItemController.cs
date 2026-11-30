@@ -38,6 +38,14 @@ public class ItemController : ControllerBase
         //Inde i item får vi kun dem der er registreret, og er ligeglad med stock mængder osv, det foregår i storage.
     }
 
+    
+    [HttpGet]
+    [Route("getStock")]
+    public List<Item> GetAllStock()
+    {
+        return iRepo.GetAllStock(); //kald til repo
+    }
+    
     [HttpDelete]
     [Route("delete/{name}")]
     public void DeleteItem(string name)

@@ -6,12 +6,11 @@ namespace Core;
 
 public class Storage
 {
-    public string name { get; set; } = null!; // item ID 
-
-    public int Amount { get; set; }
+    public string name { get; set; } // navne skal være unikke så dette er i princippet vores id.
+    
     public int MinimumStorage { get; set; }
     public int PreferredStorage { get; set; }
-    public int CurrentAmount { get; set; }
+    public int CurrentStorage { get; set; }
     
     // Kan være vi måske kan bruge dette til at lave udregningen af minimum
     // public bool IsBelowMinimum => CurrentStorage < MinimumStorage;
