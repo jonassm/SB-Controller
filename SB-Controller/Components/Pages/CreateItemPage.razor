@@ -1,4 +1,4 @@
-1@page "/CreateItem"
+@page "/CreateItem"
 @using Core;
 @rendermode InteractiveServer
 @inject HttpClient Http
@@ -31,6 +31,20 @@
         </InputSelect>
     </div>
 
+    <div class="col-md-6 mb-3">
+        <label for="curStore">Nuværende mængde</label>
+        <InputNumber id="curStore" @bind-Value="newItem.curStore" class="form-control" min="0" required />
+    </div>
+    <div class="col-md-6 mb-3">
+        <label for="minStore">Minimum ønsket mængde</label>
+        <InputNumber id="minStore" @bind-Value="newItem.minStore" class="form-control" min="0" required />
+    </div>
+    <div class="col-md-6 mb-3">
+        <label for="prefStore">Ønsket mængde</label>
+        <InputNumber id="prefStore" @bind-Value="newItem.prefStore" class="form-control" min="0" required />
+    </div>
+    
+    
     @if (fejl != null)
     {
         <p class="text-danger">@fejl</p>
