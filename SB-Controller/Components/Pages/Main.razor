@@ -2,6 +2,7 @@
 @using Core
 @rendermode InteractiveServer
 @inject HttpClient Http
+@inject Blazored.LocalStorage.ILocalStorageService LocStore
 
 <h3>Main</h3>
 
@@ -26,7 +27,9 @@ else
         @foreach (var i in currentItems)
         {
             <div>
-                <div class="itemNavn">@i.name</div></div>
+                <div class="itemNavn">@i.name</div>
+                <button @onclick="() => AddToCart(i)">+</button>
+            </div>
         }
     </div>
 }
@@ -40,6 +43,10 @@ else
     //precons
     private List<Item> items = new List<Item>();
     private List<Item> currentItems = new List<Item>();
+    
+    // Liste af alle ting vi vil købe (indeholder CartItems objekter)
+    private List<CartItem>  cartItems = new List<CartItem>();
+    
     private string searchedCategory = "alle"; //start med alle i søge kategorien så vi ikke filtrer noget.
     string? searchedWord = "";
     bool getting;
@@ -55,10 +62,53 @@ else
         currentItems = items; //sæt currentitems(viste) til items(alle).
     }
 
+    
     protected override async Task OnInitializedAsync() //ved init kalder vi load items.
     {
         await loadItems();
     }
+    
+    
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            var savedCart = await LocStore.GetItemAsync<List<CartItem>>("cart");
+            if (savedCart != null)
+            {
+                cartItems = savedCart;
+            }
+            StateHasChanged();
+        }
+    }
+
+    // Tilføjer et ønsket item i indkøbsvognen
+    private async Task AddToCart(Item item)
+    {
+        // FirstOrDefault søger i listen om den allerede findes. Hvis den ikke findes er existing = null
+        var existing = cartItems.FirstOrDefault(i => i.name == item.name);
+
+        // Hvis existing er null, skaber vi et nyt cartItem og tilføjer det i listen
+        if (existing == null)
+        {
+            cartItems.Add(new CartItem()
+            {
+                name = item.name,
+                category = item.category,
+                price = item.price,
+                Quantity = 1
+            });
+        }
+        // Hvis den allerede findes, forhøjer vi Quantity med +1
+        else
+        {
+            existing.Quantity++;
+        }
+        // Listen gemmen is localstorage
+        await LocStore.SetItemAsync("cart", cartItems);
+            
+    }
+    
 
     
     //Blev nød til at implemtere for ikke at crashe ved setup. Hvis ikke det vi brugte i undervisning.
