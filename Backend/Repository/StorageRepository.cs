@@ -29,17 +29,34 @@ public class StorageRepository : IStorRepo
          * Hvis ja, skal den omdøbes til "Storage", ellers kan appen ikke se de data.
          */
     }
-    
-    
-    public void ChangeAmount(int changedAmount, string itemname)
-    {
-        var filter = Builders<Storage>.Filter.Eq(i => i.name, itemname);
-        var update = Builders<Storage>.Update
-            .Set(s => s.CurrentStorage, changedAmount);
 
-        _storageRepository.UpdateOne(filter, update);
+    public long ChangeAmount(int changedAmount, string itemname)
+    {
+        var filter1 = Builders<Storage>.Filter.Eq(i => i.name, itemname);
+        
+        // Minus vender fortegnet: changedAmount er negativ ved salg (fx -5),
+        // men filteret skal spørge "er der mindst 5 på lager?".
+        // Ved påfyldning (fx +30) bliver betingelsen ">= -30", som altid er sand.
+        // Så kan lageret aldrig gå under 0, og påfyldning virker stadig.
+        var filter2 = Builders<Storage>.Filter.Gte(s => s.CurrentStorage,  -changedAmount);
+
+        // for at kombinere vores to filtre bruger vi Filter.And, så begge betingelser skal være sande
+        var filter3 = Builders<Storage>.Filter.And(filter1,filter2);
+
+        // vi bruger Inc, da det Incramere så vi kan få tallet til at stige eller falde
+        var update = Builders<Storage>.Update.Inc(s => s.CurrentStorage, changedAmount);
+        
+        var result = _storageRepository.UpdateOne(filter3, update);
+
+        // UpdateOne returnerer et UpdateResult. ModifiedCount er antallet af dokumenter, der blev ændret.
+        // 1 = lageret blev opdateret.
+        // 0 = intet blev ændret: varen findes ikke, eller der er ikke nok på lager (filter2 afviste).
+        // Typen er long, fordi MongoDB-driveren bruger long til at tælle dokumenter.
+        // Controlleren bruger tallet til at vælge, hvilket svar frontend får.
+        return result.ModifiedCount;
     }
 
-    
-    
+
+
+
 }
