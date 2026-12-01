@@ -1,4 +1,4 @@
-﻿﻿@page "/Main"
+﻿@page "/Main"
 @using Core
 @rendermode InteractiveServer
 @inject HttpClient Http
@@ -48,7 +48,7 @@ else
     
     private async Task loadItems() // til at loade items via HTTP til controller.
     {
-        items = await Http.GetFromJsonAsync<List<Item>>("api/item/get") 
+        items = await Http.GetFromJsonAsync<List<Item>>("api/item/getAll") 
                 ?? new List<Item>(); //null check - så crasher siden ikke hvis der ikke er noget fra http.
         
         getting = false; //nu har vi hentet, så...

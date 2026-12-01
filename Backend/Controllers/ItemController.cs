@@ -22,16 +22,11 @@ public class ItemController : ControllerBase
     public void AddItem(Item newItem)
     {
         iRepo.AddItem(newItem); //Add er også repo funktion
-        
-        /* TODO
-         * Vi skal få amount ind når vi laver et Item, så vi kan ændre direkte i storage når vi tilføjer et produkt.
-         * Dvs. hvis en admin laver et produkt fordi der er kommet en kasse med 24 ind, skal de kunne ændr mængden direkte
-         * i storage og ikke først ind og redigere i det.
-         */
+
     }
 
     [HttpGet]
-    [Route("get")]
+    [Route("getAll")]
     public List<Item> GetAllItems()
     {
         return iRepo.GetAllItems(); //kalder GetAll fra Repo.
