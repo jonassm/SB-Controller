@@ -108,6 +108,9 @@ else
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         if (firstRender) //grabber locstore efter render. ved init har vi oplevet crashes, det her virkede.
+            /* Fra localstorage git:
+             NOTE: Due to pre-rendering in Blazor Server you can't perform any JS interop until the OnAfterRender lifecycle method
+             */
         {
             var savedCart = await LocStore.GetItemAsync<List<CartItem>>("cart");
             if (savedCart != null)

@@ -1,0 +1,185 @@
+﻿@page "/admin"
+@using Core
+@using MongoDB.Bson
+@rendermode InteractiveServer
+@inject HttpClient Http
+@inject Blazored.LocalStorage.ILocalStorageService LocStore
+@inject IJSRuntime JS
+@inject NavigationManager nav
+
+<h3>Main</h3>
+
+<select name="category" @bind="searchedCategory" @bind:after="ApplyFilters">
+    <option value="alle">Alle</option> <!--      bind after kalder funktionen når vi ændrer kategorien-->
+    @foreach (var category in Item.categories)
+    { //Load vores hardcoded kategorier fra Item.cs ind.
+        <option value="@category">@category</option>
+    }
+</select>
+<input @bind="searchedWord" @bind:after="ApplyFilters" placeholder="Søg..."/>
+
+
+@if (getting) //hvis vi bare laver null tjek på annoncer, vil det aldrig blive skrevet.
+    //da items objektet dannes med det samme, og altså ikke er null
+{
+    <p>Henter...</p>
+}
+else
+{
+    <div class="liste">
+        @foreach (Item i in currentItems)
+        {
+            <div>
+                <div class="itemNavn">@i.name</div>
+            </div>
+            <button type="button" class="btn btn-primary"
+                    commandfor="edit-popup" command="show-modal" @onclick="() => SelectItem(i)">Rediger vare</button>
+            
+ 
+        }
+    </div>
+}
+
+           
+<dialog id="edit-popup" aria-labelledby="edit-title">
+    @{ Item gi = gottenItem;
+        string origName = gi.name;
+        string origCategory = gi.category; }
+    <!-- Her laver vi nogle preconditions. gi er gottenitem, og vi definere original navn og original kategori så vi kan advare brugeren om ændring af disse. -->
+    
+    <h2 id="edit-title">Redigering af @gi.name</h2>
+
+    <EditForm Model="gottenItem" OnValidSubmit="() => SaveItem(gi)">
+        <ValidationSummary />
+
+        <label>Navn<InputText @bind-Value="gottenItem.name"></InputText></label>
+        
+        <label>
+            Kategori
+            <InputSelect @bind-Value="gottenItem.category">
+                @foreach (string category in Item.categories)
+                {
+                    <option value="@category">@category</option>
+                }
+            </InputSelect>
+        </label>
+
+        <label>Pris <InputNumber @bind-Value="gottenItem.price"/></label>
+        <label>Antal på lager <InputNumber @bind-Value="gottenItem.curStore" /></label>
+        <label>Minimumslager <InputNumber @bind-Value="gottenItem.minStore" /></label>
+        <label>Ønsket lager <InputNumber @bind-Value="gottenItem.prefStore" /></label>
+
+        <button type="submit" class="btn btn-primary">Gem</button>
+        <button type="button" class="btn btn-secondary"
+                commandfor="edit-popup" command="close">Luk</button>
+        
+        <!-- fortæl brugeren at ændring af navn og kategori kan have konsekvenser for statistik -->
+        @if (gottenItem.name != origName)
+        {
+            <div class="alert alert-warning" role="alert">
+                ayo homie du fucker shit up nu fr fr 
+            </div>
+        }
+
+        @if (gottenItem.category != origCategory)
+        {
+            <div class="alert alert-info" role="status">
+                AHHH BRORMAND????
+            </div>
+        }
+    </EditForm>
+
+</dialog>
+
+
+
+@code {
+    
+    //precons
+    private List<Item> items = new List<Item>();
+    private List<Item> currentItems = new List<Item>();
+    private Item gottenItem = new Item();
+    
+    // Liste af alle ting vi vil købe (indeholder CartItems objekter)
+    private List<CartItem>  cartItems = new List<CartItem>();
+    
+    private string searchedCategory = "alle"; //start med alle i søge kategorien så vi ikke filtrer noget.
+    string? searchedWord = "";
+    bool getting;
+    
+    //load & filter
+    
+    private async Task loadItems() // til at loade items via HTTP til controller.
+    {
+        items = await Http.GetFromJsonAsync<List<Item>>("api/item/getAll")
+                ?? new List<Item>(); //null check - så crasher siden ikke hvis der ikke er noget fra http.
+        
+        getting = false; //nu har vi hentet, så...
+        currentItems = items; //sæt currentitems(viste) til items(alle).
+    }
+
+    
+    protected override async Task OnInitializedAsync() //ved init kalder vi load items.
+    {
+
+        await loadItems();
+        getting = false;
+    }
+    
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender) //grabber locstore efter render. ved init har vi oplevet crashes, det her virkede.
+            /* Fra localstorage git:
+             NOTE: Due to pre-rendering in Blazor Server you can't perform any JS interop until the OnAfterRender lifecycle method
+             */
+            if (!await LocStore.ContainKeyAsync("username"))
+            {
+                nav.NavigateTo("/LoginPage");
+                return;
+            }
+            else
+            {
+                string role = await LocStore.GetItemAsync<string>("role");
+                if (role == "admin")
+                    return;
+                else
+                    nav.NavigateTo("/Main");
+            }
+
+        //StateHasChanged();
+        //En form trigger åbenbart det her, så det vil lave et loop hvis vi har den ligesom vi har i main.
+    }
+    
+    private void ApplyFilters()
+    {
+        //items listen er defineret ud fra oninit fra databasen. currentItems er den nye liste vi populere.
+        currentItems = items.Where(item =>
+            (searchedCategory == "alle" || item.category == searchedCategory)
+            //filtrer alle ELLER x kategori.
+            &&                                                                         //ignorer upper/lower
+            (string.IsNullOrEmpty(searchedWord) || item.name.Contains(searchedWord, StringComparison.CurrentCultureIgnoreCase))
+            //filtrer alle(searchedWord er null) ELLER x string.
+        ).ToList();
+        //to list gemmer det i vores liste.
+    }
+    
+    //det sjove
+
+    private void SelectItem(Item selectedItem)
+    {
+        gottenItem = selectedItem; //lidt spaghetti, men her definere vi gottenItem som er det vi får i redigering 
+        //popup ud fra den vi vælger på listen - vi kalder den her funktion ved div ved items.
+
+    }
+
+    private async Task SaveItem(Item changedItem)
+    {
+        var response = await Http.PutAsJsonAsync("api/item/saveitem", changedItem);
+        if (response.IsSuccessStatusCode) //hvis success, tøm cart
+        {
+            await JS.InvokeVoidAsync("alert", "Ændring fuldført");
+        }
+        else //benyt javascript til at sende en alert fejl. samme som vi benyttede i clothplace.
+            await JS.InvokeVoidAsync("alert", "Fejl!");
+    }
+}

@@ -55,6 +55,7 @@
             
             // I user objektet, som defineret i user.cs, ligger vores username
             await LocStore.SetItemAsync<string>("username", user.username);
+            await LocStore.SetItemAsync<string>("role", user.role);
             nav.NavigateTo("/debug/api");
             
         }
