@@ -1,0 +1,37 @@
+
+// login benytter kun brugernavn pt
+db.User.findOne({ username: "admin" });
+
+// adduser er password så null, og ser såda her ud: (det her er for admin)
+db.User.insertOne({ username: "admin", password: null, role: "admin" });
+
+// hvordan vores get all ser ud.
+const allItems = db.Item.find({}).toArray();
+const allStorage = db.Storage.find({}).toArray();
+
+// getallstock
+db.Storage.find(
+    { CurrentStorage: { $gt: 0 } },
+    { _id: 0, name: 1 }
+).toArray().map(storage => storage.name);
+
+db.Item.find({ name: { $in: namesInStock } }).toArray();
+
+// AddItem: Opret lagerposten og derefter varen med samme name.
+// Beholdninger uden en angivet værdi gemmes som 0.
+db.Storage.insertOne({
+    name: "Tuborg Classic",
+    CurrentStorage: 24,
+    MinimumStorage: 6,
+    PreferredStorage: 48
+});
+db.Item.insertOne({ name: "Tuborg Classic", category: "bottles", price: 20 });
+
+// ChangeAmount ænder tallet i currentstorage.
+db.Storage.updateOne(
+    { name: "Tuborg Classic" },
+    { $set: { CurrentStorage: 18 } }
+);
+
+// slet er simpel
+db.Item.deleteOne({ name: "Tuborg Classic" });

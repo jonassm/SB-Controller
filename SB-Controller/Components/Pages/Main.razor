@@ -3,6 +3,7 @@
 @rendermode InteractiveServer
 @inject HttpClient Http
 @inject Blazored.LocalStorage.ILocalStorageService LocStore
+@inject IJSRuntime JS
 
 <h3>Main</h3>
 
@@ -15,6 +16,41 @@
 </select>
 <input @bind="searchedWord" @bind:after="ApplyFilters" placeholder="Søg..."/>
 
+<button type="button" class="btn btn-primary"
+        commandfor="purchase-popup" command="show-modal">
+    Purchase
+</button>
+
+
+<dialog id="purchase-popup" aria-labelledby="purchase-title">
+    <h2 id="purchase-title">Cart</h2>
+    <p>In cart:</p>
+    <div class="liste_cart">
+
+        @foreach (CartItem ci in cartItems)
+        {
+            <div>
+                <div class="itemNavn">Produkt: @ci.name, @ci.price,-kr, Antal: @ci.Quantity</div></div>
+        }
+        @{double sum = 0; }
+        @foreach (CartItem ci in cartItems)
+        { //udregn sum. sum skal være defineret før loop, derfor er det defineret ovenfor.
+            sum = sum + (ci.price * ci.Quantity);
+        }
+        <div></div>
+        <div class="sum">Sum af køb: @sum,-kr</div>
+    </div>
+
+    <button type="button" class="btn btn-secondary"
+            commandfor="purchase-popup" command="close">
+        Luk
+    </button>
+    <button type="button" class="btn btn-secondary"
+            @onclick="() => DoPurchase(cartItems)">
+        Fuldend køb
+    </button>
+</dialog>
+
 
 @if (getting) //hvis vi bare laver null tjek på annoncer, vil det aldrig blive skrevet.
     //da items objektet dannes med det samme, og altså ikke er null
@@ -24,7 +60,7 @@
 else
 {
     <div class="liste">
-        @foreach (var i in currentItems)
+        @foreach (Item i in currentItems)
         {
             <div>
                 <div class="itemNavn">@i.name</div>
@@ -55,7 +91,7 @@ else
     
     private async Task loadItems() // til at loade items via HTTP til controller.
     {
-        items = await Http.GetFromJsonAsync<List<Item>>("api/item/getAll") 
+        items = await Http.GetFromJsonAsync<List<Item>>("api/item/getStock") //kun det i stock til main.
                 ?? new List<Item>(); //null check - så crasher siden ikke hvis der ikke er noget fra http.
         
         getting = false; //nu har vi hentet, så...
@@ -71,7 +107,7 @@ else
     
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        if (firstRender)
+        if (firstRender) //grabber locstore efter render. ved init har vi oplevet crashes, det her virkede.
         {
             var savedCart = await LocStore.GetItemAsync<List<CartItem>>("cart");
             if (savedCart != null)
@@ -109,27 +145,6 @@ else
             
     }
     
-
-    
-    //Blev nød til at implemtere for ikke at crashe ved setup. Hvis ikke det vi brugte i undervisning.
-    //men er, som man kan regne ud med navnet, noget der kører ved den første render.
-    //det benytter vi til at tjekke hvad vi har til dette køb so far.
-    /*
-    protected override async Task OnAfterRenderAsync(bool firstRender)
-    {
-        if (firstRender)
-        {
-            var savedCart = await LocStore.GetItemAsync<List<Annonce>>("cart");
-            if (savedCart != null)
-                Cart.cart = savedCart;
-
-            StateHasChanged(); 
-        }
-    }
-    */
-    
-    
-    
     private void ApplyFilters()
     {
         //items listen er defineret ud fra oninit fra databasen. currentItems er den nye liste vi populere.
@@ -141,5 +156,29 @@ else
             //filtrer alle(searchedWord er null) ELLER x string.
         ).ToList();
         //to list gemmer det i vores liste.
+    }
+
+    private async Task DoPurchase(List<CartItem> cartItems)
+    { //grab cart og send til controller.
+        /*
+         * Lige nu får vi al data ind som CartItem. CartItem er en meget stor klasse der indeholder alt i Item og mere.
+         * Vi laver det hernede om til en PurchaseRequest. Det vil sige vi kun tager navnet og quantity ud, da det er det eneste vi skal bruge for at lave køb.
+         * Pris osv. henter vi i backend når vi laver købet. (Gør vi ikke reelt, men ville man gøre med reel PoS system)
+         */
+        List<PurchaseRequest> request = cartItems.Select(ci => new PurchaseRequest
+        {                                       //select er i princippet en for each, der arbejder med hver element i listen.
+            Name = ci.name,
+            Quantity = ci.Quantity
+        }).ToList();
+
+        var response = await Http.PutAsJsonAsync("api/storage/doPurchase", request);
+        if (response.IsSuccessStatusCode) //hvis success, tøm cart
+        {
+            await LocStore.RemoveItemAsync("cart"); //slet cart i localstorage
+            cartItems.Clear(); //slet cart i den in-memory liste der er i den her kode.
+            await JS.InvokeVoidAsync("alert", "Køb fuldført");
+        }
+        else //benyt javascript til at sende en alert fejl. samme som vi benyttede i clothplace.
+            await JS.InvokeVoidAsync("alert", "Fejl!");
     }
 }
