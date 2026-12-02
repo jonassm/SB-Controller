@@ -10,7 +10,7 @@ public class Item
     //vi behøver ikke ID da alle names bliver unikke.
     public string name { get; set; }
     public string category { get; set; }
-    public int price { get; set; }
+    public double price { get; set; }
     
     [BsonIgnore]
     public int? newAmount { get; set; }
