@@ -4,6 +4,7 @@
 @inject HttpClient Http
 @inject Blazored.LocalStorage.ILocalStorageService LocStore
 @inject IJSRuntime JS
+@using SB_Controller.Logic
 
 <h3>Main</h3>
 
@@ -150,15 +151,9 @@ else
     
     private void ApplyFilters()
     {
-        //items listen er defineret ud fra oninit fra databasen. currentItems er den nye liste vi populere.
-        currentItems = items.Where(item =>
-            (searchedCategory == "alle" || item.category == searchedCategory)
-            //filtrer alle ELLER x kategori.
-            &&                                                                         //ignorer upper/lower
-            (string.IsNullOrEmpty(searchedWord) || item.name.Contains(searchedWord, StringComparison.CurrentCultureIgnoreCase))
-            //filtrer alle(searchedWord er null) ELLER x string.
-        ).ToList();
-        //to list gemmer det i vores liste.
+        currentItems = ItemFilter.Apply(items, searchedCategory, searchedWord);
+        //Kald item filteret. currentItems skal være resultatet. Parameterne er items (alle items) og søgt kategori / søgt ord.
+        //obs på currentItems ændres konstant af hvad items bliver. 
     }
 
     private async Task DoPurchase(List<CartItem> cartItems)

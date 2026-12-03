@@ -6,6 +6,7 @@
 @inject Blazored.LocalStorage.ILocalStorageService LocStore
 @inject IJSRuntime JS
 @inject NavigationManager nav
+@using SB_Controller.Logic;
 
 <h3>Admin side</h3>
 <a href="/CreateBartender" class="btn btn-primary">Lav ny bartender</a>
@@ -43,9 +44,7 @@ else
 
            
 <dialog id="edit-popup" aria-labelledby="edit-title">
-    @{ Item gi = gottenItem;
-        string origName = gi.name;
-        string origCategory = gi.category; }
+    @{ Item gi = gottenItem; }
     <!-- Her laver vi nogle preconditions. gi er gottenitem, og vi definere original navn og original kategori så vi kan advare brugeren om ændring af disse. -->
     
     <h2 id="edit-title">Redigering af @gi.name</h2>
@@ -74,23 +73,23 @@ else
         <button type="button" class="btn btn-secondary"
                 commandfor="edit-popup" command="close">Luk</button>
         
-        <button type="button" class="btn btn-secondary"
+        <button type="button" class="btn btn-danger"
                 commandfor="edit-popup" command="close" @onclick="() => DeleteItem(gi.name)">Slet vare</button>
         <!-- risiko: hvad sker der hvis brugeren ændrer navnet i formen, også trykker her? -->
         
         
         <!-- fortæl brugeren at ændring af navn og kategori kan have konsekvenser for statistik -->
-        @if (gottenItem.name != origName)
+        @if (gottenItem.name != originalName)
         {
             <div class="alert alert-warning" role="alert">
-                ayo homie du fucker shit up nu fr fr 
+                Ændring af navn nulstiller salgstatistik 
             </div>
         }
 
-        @if (gottenItem.category != origCategory)
+        @if (gottenItem.category != originalCategory)
         {
-            <div class="alert alert-info" role="status">
-                AHHH BRORMAND????
+            <div class="alert alert-warning" role="status">
+                Ændring af kategori nulstiller salgstatistik 
             </div>
         }
     </EditForm>
@@ -106,6 +105,7 @@ else
     private List<Item> currentItems = new List<Item>();
     private Item gottenItem = new Item();
     private string originalName = "";
+    private string originalCategory = "";
     
     // Liste af alle ting vi vil købe (indeholder CartItems objekter)
     private List<CartItem>  cartItems = new List<CartItem>();
@@ -159,15 +159,9 @@ else
     
     private void ApplyFilters()
     {
-        //items listen er defineret ud fra oninit fra databasen. currentItems er den nye liste vi populere.
-        currentItems = items.Where(item =>
-            (searchedCategory == "alle" || item.category == searchedCategory)
-            //filtrer alle ELLER x kategori.
-            &&                                                                         //ignorer upper/lower
-            (string.IsNullOrEmpty(searchedWord) || item.name.Contains(searchedWord, StringComparison.CurrentCultureIgnoreCase))
-            //filtrer alle(searchedWord er null) ELLER x string.
-        ).ToList();
-        //to list gemmer det i vores liste.
+        currentItems = ItemFilter.Apply(items, searchedCategory, searchedWord);
+        //Kald item filteret. currentItems skal være resultatet. Parameterne er items (alle items) og søgt kategori / søgt ord.
+        //obs på currentItems ændres konstant af hvad items bliver. 
     }
     
     //det sjove
@@ -175,6 +169,7 @@ else
     private void SelectItem(Item selectedItem)
     {
         originalName = selectedItem.name; //hvis man ændrer navnet skal vi stadig kunne slette det gamle i repo.
+        originalCategory = selectedItem.category;
         //gør vi ikke det her, kan vi fks. parse Pepsi til repo hvis vi har ændret navnet fra Cola uden at slette Cola.
         
         gottenItem = selectedItem; //lidt spaghetti, men her definere vi gottenItem som er det vi får i redigering 
