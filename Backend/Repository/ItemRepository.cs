@@ -11,7 +11,7 @@ public class ItemRepository : IItemRepo
     private readonly IMongoCollection<Storage> _storageRepository;
     public ItemRepository()
     {
-        string connectionString = Environment.GetEnvironmentVariable("DB_Connection");
+        string connectionString = Environment.GetEnvironmentVariable("DB_CONNECTION");
 
         var client = new MongoClient(connectionString);
 
@@ -75,7 +75,17 @@ public class ItemRepository : IItemRepo
     {
         var filter = Builders<Item>.Filter.Eq(i => i.name, name); //find den specfikke item med det navn
         _itemRepository.DeleteOne(filter);
+        _storageRepository.DeleteOne(s => s.name == name);
         //slet den
+    }
+
+    public void UpdateItem(Item changedItem, string name)
+    {
+        //slet gammel data først
+        DeleteItem(name);
+        _storageRepository.DeleteOne(s => s.name == name);
+        //selveste opdateringen - vi smider det nye info ind.   
+        AddItem(changedItem); //det her kan overwrite data(vi søger op på navne). ok risiko
     }
     
 }

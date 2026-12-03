@@ -7,7 +7,8 @@
 @inject IJSRuntime JS
 @inject NavigationManager nav
 
-<h3>Main</h3>
+<h3>Admin side</h3>
+<a href="/CreateBartender" class="btn btn-primary">Lav ny bartender</a>
 
 <select name="category" @bind="searchedCategory" @bind:after="ApplyFilters">
     <option value="alle">Alle</option> <!--      bind after kalder funktionen når vi ændrer kategorien-->
@@ -73,6 +74,11 @@ else
         <button type="button" class="btn btn-secondary"
                 commandfor="edit-popup" command="close">Luk</button>
         
+        <button type="button" class="btn btn-secondary"
+                commandfor="edit-popup" command="close" @onclick="() => DeleteItem(gi.name)">Slet vare</button>
+        <!-- risiko: hvad sker der hvis brugeren ændrer navnet i formen, også trykker her? -->
+        
+        
         <!-- fortæl brugeren at ændring af navn og kategori kan have konsekvenser for statistik -->
         @if (gottenItem.name != origName)
         {
@@ -99,6 +105,7 @@ else
     private List<Item> items = new List<Item>();
     private List<Item> currentItems = new List<Item>();
     private Item gottenItem = new Item();
+    private string originalName = "";
     
     // Liste af alle ting vi vil købe (indeholder CartItems objekter)
     private List<CartItem>  cartItems = new List<CartItem>();
@@ -167,6 +174,9 @@ else
 
     private void SelectItem(Item selectedItem)
     {
+        originalName = selectedItem.name; //hvis man ændrer navnet skal vi stadig kunne slette det gamle i repo.
+        //gør vi ikke det her, kan vi fks. parse Pepsi til repo hvis vi har ændret navnet fra Cola uden at slette Cola.
+        
         gottenItem = selectedItem; //lidt spaghetti, men her definere vi gottenItem som er det vi får i redigering 
         //popup ud fra den vi vælger på listen - vi kalder den her funktion ved div ved items.
 
@@ -174,12 +184,28 @@ else
 
     private async Task SaveItem(Item changedItem)
     {
-        var response = await Http.PutAsJsonAsync("api/item/saveitem", changedItem);
-        if (response.IsSuccessStatusCode) //hvis success, tøm cart
+        var response = await Http.PutAsJsonAsync($"api/item/update/{Uri.EscapeDataString(originalName)}", changedItem);
+        //                                                                 dette sikrer ved #@ øæå etc.
+        if (response.IsSuccessStatusCode) 
         {
             await JS.InvokeVoidAsync("alert", "Ændring fuldført");
+            await loadItems();
         }
         else //benyt javascript til at sende en alert fejl. samme som vi benyttede i clothplace.
             await JS.InvokeVoidAsync("alert", "Fejl!");
+    }
+
+    private async Task DeleteItem(string name)
+    {
+        var response = await Http.DeleteAsync($"api/item/delete/{Uri.EscapeDataString(name)}");
+        //                                                                 dette sikrer ved #@ øæå etc.
+        if (response.IsSuccessStatusCode) 
+        {
+            await JS.InvokeVoidAsync("alert", "Sletning fuldført");
+            await loadItems();
+        }
+        else //benyt javascript til at sende en alert fejl. samme som vi benyttede i clothplace.
+            await JS.InvokeVoidAsync("alert", "Fejl!");
+    }
     }
 }
