@@ -7,7 +7,7 @@ using Core;
 namespace Backend.Controllers;
 
 [ApiController]
-[Route("api/item")]
+[Route("api/item/")]
 public class ItemController : ControllerBase
 {
     private IItemRepo iRepo;
@@ -46,6 +46,13 @@ public class ItemController : ControllerBase
     public void DeleteItem(string name)
     {
         iRepo.DeleteItem(name);
+    }
+
+    [HttpPut]
+    [Route("update/{name}")]
+    public void UpdateItem(Item changedItem, string name)
+    {
+        iRepo.UpdateItem(changedItem, name);
     }
     
 }

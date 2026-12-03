@@ -4,6 +4,7 @@
 @inject HttpClient Http
 @inject Blazored.LocalStorage.ILocalStorageService LocStore
 @inject IJSRuntime JS
+@using SB_Controller.Logic
 
 <h3>Main</h3>
 
@@ -108,6 +109,9 @@ else
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         if (firstRender) //grabber locstore efter render. ved init har vi oplevet crashes, det her virkede.
+            /* Fra localstorage git:
+             NOTE: Due to pre-rendering in Blazor Server you can't perform any JS interop until the OnAfterRender lifecycle method
+             */
         {
             var savedCart = await LocStore.GetItemAsync<List<CartItem>>("cart");
             if (savedCart != null)
@@ -147,15 +151,9 @@ else
     
     private void ApplyFilters()
     {
-        //items listen er defineret ud fra oninit fra databasen. currentItems er den nye liste vi populere.
-        currentItems = items.Where(item =>
-            (searchedCategory == "alle" || item.category == searchedCategory)
-            //filtrer alle ELLER x kategori.
-            &&                                                                         //ignorer upper/lower
-            (string.IsNullOrEmpty(searchedWord) || item.name.Contains(searchedWord, StringComparison.CurrentCultureIgnoreCase))
-            //filtrer alle(searchedWord er null) ELLER x string.
-        ).ToList();
-        //to list gemmer det i vores liste.
+        currentItems = ItemFilter.Apply(items, searchedCategory, searchedWord);
+        //Kald item filteret. currentItems skal være resultatet. Parameterne er items (alle items) og søgt kategori / søgt ord.
+        //obs på currentItems ændres konstant af hvad items bliver. 
     }
 
     private async Task DoPurchase(List<CartItem> cartItems)

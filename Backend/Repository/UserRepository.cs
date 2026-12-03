@@ -10,7 +10,7 @@ public class UserRepository : IUserRepo
     
     public UserRepository()
     {
-        string connectionString = Environment.GetEnvironmentVariable("DB_Connection");
+        string connectionString = Environment.GetEnvironmentVariable("DB_CONNECTION");
 
         var client = new MongoClient(connectionString);
 
