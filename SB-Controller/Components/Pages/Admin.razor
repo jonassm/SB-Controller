@@ -90,6 +90,7 @@ else
         <label>Ønsket lager <InputNumber @bind-Value="gottenItem.prefStore" /></label>
 
         <button type="submit" class="btn btn-primary">Gem</button>
+<!-- Ingen onclick her - da on valid submit kalder vores saveitem. -->
         <button type="button" class="btn btn-secondary"
                 commandfor="edit-popup" command="close">Luk</button>
         
@@ -146,13 +147,6 @@ else
     }
 
     
-    protected override async Task OnInitializedAsync() //ved init kalder vi load items.
-    {
-
-        await loadItems();
-        getting = false;
-    }
-    
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         if (firstRender) //grabber locstore efter render. ved init har vi oplevet crashes, det her virkede.
@@ -168,7 +162,10 @@ else
             {
                 string role = await LocStore.GetItemAsync<string>("role");
                 if (role == "admin")
-                    return;
+                {
+                    await loadItems();
+                    getting = false;
+                }
                 else
                     nav.NavigateTo("/Main");
             }

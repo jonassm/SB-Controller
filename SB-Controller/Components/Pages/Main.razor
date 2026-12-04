@@ -5,13 +5,17 @@
 @inject Blazored.LocalStorage.ILocalStorageService LocStore
 @inject IJSRuntime JS
 @using SB_Controller.Logic
+@inject LoginService Login;
 
 <h3>Main</h3>
+<button type="button" @onclick="HandleLogout">Log ud</button>
+
 
 <select name="category" @bind="searchedCategory" @bind:after="ApplyFilters">
     <option value="alle">Alle</option> <!--      bind after kalder funktionen når vi ændrer kategorien-->
     @foreach (var category in Item.categories)
-    { //Load vores hardcoded kategorier fra Item.cs ind.
+    {
+        //Load vores hardcoded kategorier fra Item.cs ind.
         <option value="@category">@category</option>
     }
 </select>
@@ -33,9 +37,10 @@
             <div>
                 <div class="itemNavn">Produkt: @ci.name, @ci.price,-kr, Antal: @ci.Quantity</div></div>
         }
-        @{double sum = 0; }
+        @{ double sum = 0; }
         @foreach (CartItem ci in cartItems)
-        { //udregn sum. sum skal være defineret før loop, derfor er det defineret ovenfor.
+        {
+            //udregn sum. sum skal være defineret før loop, derfor er det defineret ovenfor.
             sum = sum + (ci.price * ci.Quantity);
         }
         <div></div>
@@ -53,22 +58,57 @@
 </dialog>
 
 
-@if (getting) //hvis vi bare laver null tjek på annoncer, vil det aldrig blive skrevet.
-    //da items objektet dannes med det samme, og altså ikke er null
-{
-    <p>Henter...</p>
+
+<!-- login tjek -->
+@code { private string username = "";
+    private string password = "";
 }
-else
+@if (loggedIn == false)
 {
-    <div class="liste">
-        @foreach (Item i in currentItems)
-        {
-            <div>
-                <div class="itemNavn">@i.name</div>
-                <button @onclick="() => AddToCart(i)">+</button>
+
+    <div class="login">
+        <form @onsubmit="HandleLogin" @onsubmit:preventDefault>
+        
+            <!-- Her skriver man username -->
+            <div class="form-floating-group">
+                <InputText @bind-Value="username" placeholder="Username"></InputText>
             </div>
-        }
+
+            <!-- Her skriver man userpassword -->
+            <!-- Password er ligegyldigt for nu -->
+            <div class="form-floating-group">
+                <InputText @bind-Value="password" placeholder="Password"></InputText>
+            </div>
+
+            <!-- Submit/login knappen -->
+            <div>
+                <button type="submit" class="btn btn-primary">Login</button>
+            </div>
+        </form>
     </div>
+
+}
+else if (loggedIn == true) //Hvis login er true.
+{
+    <!--  Get items kører her og skriver i liste.  -->
+
+    @if (getting) //hvis vi bare laver null tjek på annoncer, vil det aldrig blive skrevet.
+        //da items objektet dannes med det samme, og altså ikke er null
+    {
+        <p>Henter...</p>
+    }
+    else
+    {
+        <div class="liste">
+            @foreach (Item i in currentItems)
+            {
+                <div>
+                    <div class="itemNavn">@i.name</div>
+                    <button @onclick="() => AddToCart(i)">+</button>
+                </div>
+            }
+        </div>
+    }
 }
 
 
@@ -77,7 +117,9 @@ else
 
 @code {
     
-    //precons
+    //precons og initiliazations
+    
+    
     private List<Item> items = new List<Item>();
     private List<Item> currentItems = new List<Item>();
     
@@ -86,9 +128,13 @@ else
     
     private string searchedCategory = "alle"; //start med alle i søge kategorien så vi ikke filtrer noget.
     string? searchedWord = "";
-    bool getting;
+    bool getting = true;
+    bool loggedIn = false;
     
-    //stuff
+    
+    
+    
+    //Ting der skal virke først under:
     
     private async Task loadItems() // til at loade items via HTTP til controller.
     {
@@ -97,6 +143,20 @@ else
         
         getting = false; //nu har vi hentet, så...
         currentItems = items; //sæt currentitems(viste) til items(alle).
+    }
+    
+    private async Task HandleLogin()
+    {
+        if (await Login.DoLogin(username)) //DoLogin er en bool funktion - så hvis den er true, skal vi...
+            loggedIn = true;
+        else
+            await JS.InvokeVoidAsync("alert", "Forkert brugernavn");
+    }
+
+    private async Task HandleLogout()
+    {
+        await Login.DoLogout(username);
+        loggedIn = false;
     }
 
     
@@ -118,9 +178,22 @@ else
             {
                 cartItems = savedCart;
             }
+            loggedIn = await LocStore.ContainKeyAsync("username"); //hvis det her er true, ændrer vi loggedIn til true.
             StateHasChanged();
         }
+        
     }
+    private void ApplyFilters()
+    {
+        currentItems = ItemFilter.Apply(items, searchedCategory, searchedWord);
+        //Kald item filteret. currentItems skal være resultatet. Parameterne er items (alle items) og søgt kategori / søgt ord.
+        //obs på currentItems ændres konstant af hvad items bliver. 
+    }
+    
+    
+    
+    
+    //Det sjove som gør ting:
 
     // Tilføjer et ønsket item i indkøbsvognen
     private async Task AddToCart(Item item)
@@ -149,12 +222,6 @@ else
             
     }
     
-    private void ApplyFilters()
-    {
-        currentItems = ItemFilter.Apply(items, searchedCategory, searchedWord);
-        //Kald item filteret. currentItems skal være resultatet. Parameterne er items (alle items) og søgt kategori / søgt ord.
-        //obs på currentItems ændres konstant af hvad items bliver. 
-    }
 
     private async Task DoPurchase(List<CartItem> cartItems)
     { //grab cart og send til controller.
