@@ -5,8 +5,8 @@ using Microsoft.JSInterop;
 
 namespace SB_Controller.Logic;
 
-public class LoginService(HttpClient http, ILocalStorageService LocStore, IJSRuntime JS) //servicen bruger Http. Her får vi det ind i constructor istedet for @inject da det er i en klasse.
-//Vi kalder derfor også localstorage i konstruktøren. Vi benytter stadig JS til alerts.
+public class LoginService(HttpClient http, ILocalStorageService LocStore) //servicen bruger Http. Her får vi det ind i constructor istedet for @inject da det er i en klasse.
+//Vi kalder derfor også localstorage i konstruktøren. 
 {
     public async Task<bool> DoLogin(string username) //Svartype er http response message så vi kan tjekke om vi får fks. 200 ved login.
     {
