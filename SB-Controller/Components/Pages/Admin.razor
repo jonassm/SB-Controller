@@ -30,14 +30,34 @@ else
 {
     <div class="liste">
         @foreach (Item i in currentItems)
-        {
-            <div>
-                <div class="itemNavn">@i.name</div>
+        { 
+            <div class="item">
+                <div class="itemName">
+                    <div class="itemNameLabel">Name: </div>
+                    <div class="itemInfo">@i.name</div>
+                </div>
+                <div class="itemDetail">
+                    <div class="itemCategoryLabel">Category: </div>
+                    <div class="itemInfo">@i.category</div>
+                </div>
+                <div class="itemDetail">
+                    <div class="itemPriceLabel">Price: </div>
+                    <div class="itemInfo">@i.price,-kr</div>
+                </div>
+                <div class="itemDetail">
+                    <div class="itemCurrentLabel">Current Storage: </div>
+                    <div class="itemInfo">@i.curStore</div>
+                </div>
+                <div class="itemDetail">
+                    <div class="itemPrefLabel">Preferred Storage: </div>
+                    <div class="itemInfo">@i.prefStore</div>
+                </div>
+                <div class="itemDetail">
+                    <div class="itemMinLabel">Minimum Storage: </div>
+                    <div class="itemInfo">@i.minStore</div>
+                </div>
+                <button type="button" class="btn btn-primary" commandfor="edit-popup" command="show-modal" @onclick="() => SelectItem(i)">EDIT</button>
             </div>
-            <button type="button" class="btn btn-primary"
-                    commandfor="edit-popup" command="show-modal" @onclick="() => SelectItem(i)">Rediger vare</button>
-            
- 
         }
     </div>
 }

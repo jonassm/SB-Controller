@@ -1,0 +1,35 @@
+﻿.liste {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+}
+
+.item{
+    background-color: white;
+    border-radius: 8px;
+    padding: 1rem 1.25rem;
+    width: 280px;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+}
+
+.itemName{
+    font-size: 18px;
+    margin-bottom: 0.50rem;
+}
+.itemInfo{
+    font-weight: bold;
+}
+
+.itemDetail{
+    display: flex;
+    flex-wrap: wrap;
+    font-size: 16px;
+    margin-bottom: 0.50rem;
+}
+
+.item button{
+    margin-bottom: 0.50rem;
+    color: white;
+    background-color: #757575;
+    font-weight: bold;
+}
