@@ -35,7 +35,7 @@
         @foreach (CartItem ci in cartItems)
         {
             <div>
-                <div class="itemNavn">Produkt: @ci.name, @ci.price,-kr, Antal: @ci.Quantity</div></div>
+                <div class="itemNavn">@ci.Quantity stks. @ci.name, til @ci.price,-kr per styk.</div></div>
         }
         @{ double sum = 0; }
         @foreach (CartItem ci in cartItems)
@@ -103,9 +103,14 @@ else if (loggedIn == true) //Hvis login er true.
             @foreach (Item i in currentItems)
             {
                 <div class="item">
+                    <!-- Få fat i image for item - vi benytter items kategori fra objektet til at determinere billedet. -->
+                    <!-- Ude af scope - manuel tilføjelse af billeder per item, reele copyright beskytedde bileder etc. -->
+                   
                     <div class="itemNavn">@i.name</div>
                     <div class="itemPrice">@i.price ,-kr</div>
-                    <button class="addButton" @onclick="() => AddToCart(i)">+</button>
+                    <button class="addButton" @onclick="() => AddToCart(i)">+
+                        <img src="@($"/img/{i.category}.png")" alt=""/>
+                        </button>
                 </div>
             }
         </div>
