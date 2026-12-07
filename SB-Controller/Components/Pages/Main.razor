@@ -102,9 +102,10 @@ else if (loggedIn == true) //Hvis login er true.
         <div class="liste">
             @foreach (Item i in currentItems)
             {
-                <div>
+                <div class="item">
                     <div class="itemNavn">@i.name</div>
-                    <button @onclick="() => AddToCart(i)">+</button>
+                    <div class="itemPrice">@i.price ,-kr</div>
+                    <button class="addButton" @onclick="() => AddToCart(i)">+</button>
                 </div>
             }
         </div>
