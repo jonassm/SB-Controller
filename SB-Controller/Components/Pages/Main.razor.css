@@ -1,0 +1,27 @@
+﻿.liste {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+}
+
+.item{
+    background-color: white;
+    border-radius: 8px;
+    padding: 1rem 1.25rem;
+    width: 280px;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+}
+
+.itemNavn, .itemProfile {
+    font-size: 18px;
+    margin-bottom: 0.50rem;
+}
+
+.addButton{
+    margin: 2rem;
+    padding: 2rem;
+    color: #000000;
+    background-color: #45c31b;
+    font-weight: bold;
+    font-size: 25px;
+}
