@@ -25,4 +25,19 @@ public class StorageController : ControllerBase
     {
         sRepo.DoPurchase(request);
     }
+
+    [HttpGet]
+    [Route("getImage")]
+    public List<History> GetImageData(DateTime date)
+    {
+        return sRepo.GetImageData(date);
+    }
+
+    [HttpPut]
+    [Route("makeImage")]
+    public void MakeImage()
+    {
+        sRepo.MakeImage();
+    }
+    
 }
