@@ -6,16 +6,21 @@
 
 <h3>Statistic</h3>
 
+<label for="statistic-from-date">From date</label>
+<input id="statistic-from-date" type="date" @bind="fromDate" />
+
 @code {
 
+    private DateTime fromDate;
     private Dictionary<string, int> present = new Dictionary<string, int>();
     private Dictionary<string, int> available = new Dictionary<string, int>();
-    
-    
-    
+
+    private Calculation calculation = null!;
+
     protected override async Task OnInitializedAsync()
     {
-        
+        calculation = new Calculation(Http);
+        calculation.DoCalculation(fromDate);
     }
     
 }
