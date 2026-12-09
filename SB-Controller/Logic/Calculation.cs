@@ -5,17 +5,21 @@ namespace SB_Controller.Logic;
 public class Calculation(HttpClient http)
 {
     
+    private Dictionary<string, Dictionary<string, int>> sales = new();
+    
+    private DateTime fromDate = DateTime.Today.AddDays(-7);
+    
+    private DateTime toDate = DateTime.Today;
+    
     public async Task Difference(DateTime past, DateTime present)
     {
-        var pastAmount = await http.GetAsync($"api/storage/GetImageData/{past}");
-        
-        var presentAmount = await http.GetAsync($"api/storage/GetImageData/{present}");
+        List<History>? pastList = await http.GetFromJsonAsync<List<History>>($"api/storage/getImage?date={fromDate.AddDays(-1)}");
 
-        if (pastAmount.StatusCode == HttpStatusCode.OK && presentAmount.StatusCode == HttpStatusCode.OK)
+        for (DateTime date = fromDate; date <= toDate; date = date.AddDays(1))
         {
-            int differenceAmount = pastAmount.StatusCode - presentAmount.StatusCode;
+            List<History>? presentList = await http.GetFromJsonAsync<List<History>>($"api/storage/getImage?date={date}");
             
-            DifferenceAmount(differenceAmount);
+            
         }
     }
 
