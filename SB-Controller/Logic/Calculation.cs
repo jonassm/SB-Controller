@@ -18,7 +18,7 @@ public class Calculation(HttpClient http)
         for (DateTime date = fromDate; date <= toDate; date = date.AddDays(1))
         {
             List<History>? presentList = await http.GetFromJsonAsync<List<History>>($"api/storage/getImage?date={date}");
-            
+             
             
         }
     }
