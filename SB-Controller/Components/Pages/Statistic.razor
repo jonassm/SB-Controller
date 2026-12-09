@@ -1,0 +1,21 @@
+﻿@page "/Statistic"
+@using Core
+@using SB_Controller.Logic
+@rendermode InteractiveServer
+@inject HttpClient Http
+
+<h3>Statistic</h3>
+
+@code {
+
+    private Dictionary<string, int> present = new Dictionary<string, int>();
+    private Dictionary<string, int> available = new Dictionary<string, int>();
+    
+    
+    
+    protected override async Task OnInitializedAsync()
+    {
+        
+    }
+    
+}
