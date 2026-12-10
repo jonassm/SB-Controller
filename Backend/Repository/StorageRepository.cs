@@ -12,7 +12,7 @@ public class StorageRepository : IStorRepo
     private readonly IMongoCollection<History> _historyRepository;
     public StorageRepository()
     {
-        string connectionString = Environment.GetEnvironmentVariable("DB_Connection");
+        string connectionString = Environment.GetEnvironmentVariable("DB_CONNECTION");
 
         var client = new MongoClient(connectionString);
 
@@ -41,7 +41,24 @@ public class StorageRepository : IStorRepo
             // vi bruger Inc, da det Incramere så vi kan få tallet til at stige eller falde
             var update = Builders<Storage>.Update.Inc(s => s.CurrentStorage, -q.Quantity);
 
-            _storageRepository.UpdateOne(filter3, update);
+            var result = _storageRepository.UpdateOne(filter3, update);
+            
+            
+            //Implementering af salgs data
+            
+            if (result.ModifiedCount == 1) //ModifiedCount er noget mongodb giver os tilbage når vi laver et repo kald.
+            {
+                var today = DateTime.Today;
+
+                _historyRepository.UpdateOne(h => h.date == today,
+                    //Vi starter med at finde objektet for dagens dato. Da en History har en dato og en liste af sales.
+                    Builders<History>.Update.Push(h => h.sales, new Sales
+                    { //her pusher vi (placere i toppen af stakken) 
+                        name = q.Name, //q kommer fra PurchaseRequest klassen.
+                        salescount = q.Quantity
+                        //Denne metode gør, at hvsi vi sælger 1 * 10 tuborg classic vil der være 10 linjer. Men det fint for nu.
+                    }));
+            }
         }
     }
 
@@ -49,7 +66,7 @@ public class StorageRepository : IStorRepo
     public List<History> GetImageData(DateTime date)
     {
         // Filtrerer Histories, som har den samme dato, vi søger efter
-        var filter = Builders<History>.Filter.Eq(i => i.date, date.Date);
+        var filter = Builders<History>.Filter.Eq(h => h.date, date.Date);
 
         // Her tilføjer vi alle dem, som passer med datoen, ind i en liste
         List<History> historyDate = _historyRepository.Find(filter).ToList();
@@ -57,37 +74,4 @@ public class StorageRepository : IStorRepo
         // Returnerer listen
         return historyDate;
     }
-
-
-    public void MakeImage()
-    {
-        // Vi henter alle Storages og tilføjer dem til listen "allItems"
-        var allItems = _storageRepository.Find(_ => true).ToList();
-        
-        // Skaber en ny liste, som vi bruger til vores nye history objekt
-        List<Storage> StorageHistory = new List<Storage>();
-        
-        // Tager hvert storage fra allItems og tilføjer det i StorageHistory listen (vi bruger kun name og currentStorage)
-        foreach(var data in allItems){
-            StorageHistory.Add(new Storage()
-            {
-                name = data.name,
-                CurrentStorage = data.CurrentStorage
-            });       
-        }
-
-        // Skaber et nyt History objekt med date og StorageHistory listen
-        History history = new History()
-        {
-            date = DateTime.Today,
-            storages = StorageHistory
-        };
-        
-        // Tilføjer det skabte history objekt til vores Database
-        _historyRepository.InsertOne(history);
-    }
-
-
-
-
 }

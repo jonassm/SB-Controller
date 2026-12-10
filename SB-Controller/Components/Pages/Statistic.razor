@@ -2,20 +2,20 @@
 @using Core
 @using SB_Controller.Logic
 @rendermode InteractiveServer
+@inject Blazored.LocalStorage.ILocalStorageService LocStore
+@inject NavigationManager nav
 @inject HttpClient Http
 
 <h3>Statistic</h3>
 
+<label for="statistic-from-date">From date</label>
+<input id="statistic-from-date" type="date" @bind="fromDate" />
+
 @code {
 
-    private Dictionary<string, int> present = new Dictionary<string, int>();
-    private Dictionary<string, int> available = new Dictionary<string, int>();
-    
-    
-    
+    private DateTime fromDate;
+
     protected override async Task OnInitializedAsync()
     {
-        
     }
-    
 }

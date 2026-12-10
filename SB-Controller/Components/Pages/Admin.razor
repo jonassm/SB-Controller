@@ -164,6 +164,7 @@ else
                 if (role == "admin")
                 {
                     await loadItems();
+                    StateHasChanged();
                     getting = false;
                 }
                 else
@@ -218,6 +219,5 @@ else
         }
         else //benyt javascript til at sende en alert fejl. samme som vi benyttede i clothplace.
             await JS.InvokeVoidAsync("alert", "Fejl!");
-    }
     }
 }
