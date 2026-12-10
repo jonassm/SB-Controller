@@ -35,4 +35,15 @@ public class SalesLogic(HttpClient http)
         }
         return sum;
     }
+    public async Task<Dictionary<string, int>> GetAllSalesByItem(DateTime date)
+    {
+        List<History>? dateSales = await http.GetFromJsonAsync<List<History>>($"api/storage/getImage?date={date:yyyy-MM-dd}");
+        Dictionary<string, int> totals = new Dictionary<string, int>();
+
+        foreach (Sales sale in dateSales[0].sales)
+        {
+            totals[sale.name] = totals.GetValueOrDefault(sale.name) + sale.salescount;
+        }
+        return totals;
+    }
 }

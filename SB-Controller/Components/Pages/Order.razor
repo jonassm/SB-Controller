@@ -1,0 +1,133 @@
+@page "/Order"
+@inject HttpClient Http
+@using Core;
+@using Logic;
+@rendermode InteractiveServer
+@inject Blazored.LocalStorage.ILocalStorageService LocStore
+@inject NavigationManager nav
+
+
+<h3>Order</h3>
+<select name="category" @bind="searchedCategory" @bind:after="ApplyFilters">
+    <option value="alle">Alle</option> <!--      bind after kalder funktionen når vi ændrer kategorien-->
+    @foreach (var category in Item.categories)
+    { //Load vores hardcoded kategorier fra Item.cs ind.
+        <option value="@category">@category</option>
+    }
+</select>
+<input @bind="searchedWord" @bind:after="ApplyFilters" placeholder="Søg..."/>
+@if (getting)
+{
+    <p>Henter anbefalinger...</p>
+}
+else
+{
+    <table class="table">
+        <thead>
+        <tr>
+            <th>Vare</th>
+            <th>Kategori</th>
+            <th>På lager</th>
+            <th>Ønsket lager</th>
+            <th>Solgt samme dag sidste uge</th>
+            <th>Solgt samme (uge)dag sidste år</th>
+            <th>Anbefalet bestilling</th>
+            <th>Bestilling</th>
+        </tr>
+        </thead>
+        <tbody>
+        @foreach (Item item in currentItems) //Vi kan benytte det her da name er vores PK. Det er også grunden til vi advarer brugeren om navne ændringer.
+        {
+            int current = item.curStore ?? 0;
+            int preferred = item.prefStore ?? 0;
+            int soldLastWeek = lastWeekSales.GetValueOrDefault(item.name);
+            int soldLastYear = lastYearSales.GetValueOrDefault(item.name);
+            int recommended = Math.Max(0, Math.Max(preferred, Math.Max(soldLastWeek, soldLastYear)) - current);
+            //Tjek om: 0 eller current er størst
+            //Og om: preferred er større end:
+            //soldlastweek/soldlastyear
+
+            <tr @key="item.name"> <!-- Key gør vi kan kigge på hver tabel ud fra navnet. -->
+                <td>@item.name</td>
+                <td>@item.category</td>
+                <td>@current</td>
+                <td>@preferred</td>
+                <td>@soldLastWeek</td>
+                <td>@soldLastYear</td>
+                <td>@recommended</td>
+                <td>
+                    <input type="number" min="0" step="1"
+                           aria-label="@($"Bestilling for {item.name}")"
+                           value="@recommended" />
+                </td>
+            </tr>
+        }
+        </tbody>
+    </table>
+}
+
+@code {
+    //precons
+    List<Item> items = new List<Item>();
+    List<Item> currentItems = new List<Item>();
+    private string searchedCategory = "alle"; //start med alle i søge kategorien så vi ikke filtrer noget.
+    string? searchedWord = "";
+    bool getting = true;
+    private Dictionary<string, int> lastWeekSales = new Dictionary<string, int>();
+    private Dictionary<string, int> lastYearSales = new Dictionary<string, int>();
+    
+    //vi skal bruge...
+    
+    private async Task loadItems() // til at loade items via HTTP til controller.
+    {
+        items = await Http.GetFromJsonAsync<List<Item>>("api/item/getAll")
+                ?? new List<Item>(); //null check - så crasher siden ikke hvis der ikke er noget fra http.
+        
+        getting = false; //nu har vi hentet, så...
+        currentItems = items; //sæt currentitems(viste) til items(alle).
+    }
+
+    protected override async Task OnInitializedAsync()
+    {
+        SalesLogic salesLogic = new SalesLogic(Http);
+        lastWeekSales = await salesLogic.GetAllSalesByItem(DateTime.Today.AddDays(-7));
+        lastYearSales = await salesLogic.GetAllSalesByItem(DateTime.Today.AddDays(-364)); //364 grundet ugedage skift.
+    }
+    
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender) //grabber locstore efter render. ved init har vi oplevet crashes, det her virkede.
+            /* Fra localstorage git:
+             NOTE: Due to pre-rendering in Blazor Server you can't perform any JS interop until the OnAfterRender lifecycle method
+             */
+            if (!await LocStore.ContainKeyAsync("username"))
+            {
+                nav.NavigateTo("/LoginPage");
+                return;
+            }
+            else
+            {
+                string role = await LocStore.GetItemAsync<string>("role");
+                if (role == "admin")
+                {
+                    await loadItems();
+                    StateHasChanged();
+                    getting = false;
+                }
+                else
+                    nav.NavigateTo("/Main");
+            }
+
+        //StateHasChanged();
+        //En form trigger åbenbart det her, så det vil lave et loop hvis vi har den ligesom vi har i main.
+    }
+
+    private void ApplyFilters()
+    {
+        currentItems = ItemFilter.Apply(items, searchedCategory, searchedWord);
+        //Kald item filteret. currentItems skal være resultatet. Parameterne er items (alle items) og søgt kategori / søgt ord.
+        //obs på currentItems ændres konstant af hvad items bliver. 
+    }
+    
+    //ting til order
+}

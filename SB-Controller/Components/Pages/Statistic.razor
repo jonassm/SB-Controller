@@ -2,6 +2,8 @@
 @using Core
 @using SB_Controller.Logic
 @rendermode InteractiveServer
+@inject Blazored.LocalStorage.ILocalStorageService LocStore
+@inject NavigationManager nav
 @inject HttpClient Http
 
 <h3>Statistic</h3>

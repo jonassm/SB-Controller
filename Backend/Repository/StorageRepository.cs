@@ -12,7 +12,7 @@ public class StorageRepository : IStorRepo
     private readonly IMongoCollection<History> _historyRepository;
     public StorageRepository()
     {
-        string connectionString = Environment.GetEnvironmentVariable("DB_Connection");
+        string connectionString = Environment.GetEnvironmentVariable("DB_CONNECTION");
 
         var client = new MongoClient(connectionString);
 
