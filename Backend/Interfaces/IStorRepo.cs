@@ -9,5 +9,4 @@ public interface IStorRepo
 
     public List<History> GetImageData(DateTime date);
 
-    public void MakeImage();
 }

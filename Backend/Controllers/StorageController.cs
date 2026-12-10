@@ -33,11 +33,5 @@ public class StorageController : ControllerBase
         return sRepo.GetImageData(date);
     }
 
-    [HttpPut]
-    [Route("makeImage")]
-    public void MakeImage()
-    {
-        sRepo.MakeImage();
-    }
     
 }

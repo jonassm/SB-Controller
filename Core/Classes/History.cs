@@ -7,5 +7,11 @@ public class History
     [BsonId]
     public DateTime date { get; set; }
     
-    public List<Storage> storages { get; set; }
+    public List<Sales> sales { get; set; }
+}
+
+public class Sales
+{
+    public string name { get; set; }
+    public int salescount { get; set; }
 }
