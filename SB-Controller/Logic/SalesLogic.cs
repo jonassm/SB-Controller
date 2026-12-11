@@ -24,6 +24,8 @@ public class SalesLogic(HttpClient http)
         return salesData;
     }
 
+    
+    // Tager alle salg på en dato og plusser dem sammen, ligemeget hvilken slags item det er.
     public async Task<int> GetAllSales(DateTime date)
     {
         List<History> dateSales = await http.GetFromJsonAsync<List<History>>($"api/storage/getImage?date={date:yyyy-MM-dd}");
@@ -35,6 +37,8 @@ public class SalesLogic(HttpClient http)
         }
         return sum;
     }
+    
+    // Tager alle salg, for et bestemt item, på en dato og plusser det sammen
     public async Task<Dictionary<string, int>> GetAllSalesByItem(DateTime date)
     {
         List<History>? dateSales = await http.GetFromJsonAsync<List<History>>($"api/storage/getImage?date={date:yyyy-MM-dd}");
@@ -42,7 +46,9 @@ public class SalesLogic(HttpClient http)
 
         foreach (Sales sale in dateSales[0].sales)
         {
-            totals[sale.name] = totals.GetValueOrDefault(sale.name) + sale.salescount;
+            // salesData[name] kigger i data for det navn, fks Tuborg.
+            // Den siger det skal være lig med: enten det den er (hvis vi har mødt den før) eller default som er 0.
+            totals[sale.name] = totals.GetValueOrDefault(sale.name) + sale.salescount; //Det svarer altså til; sum = sum + ny.
         }
         return totals;
     }
