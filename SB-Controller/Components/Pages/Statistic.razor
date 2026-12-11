@@ -1,21 +1,81 @@
 ﻿@page "/Statistic"
 @using Core
+@using Logic
 @using SB_Controller.Logic
 @rendermode InteractiveServer
 @inject Blazored.LocalStorage.ILocalStorageService LocStore
 @inject NavigationManager nav
 @inject HttpClient Http
+@inject SalesLogic SLogic
 
 <h3>Statistic</h3>
 
 <label for="statistic-from-date">From date</label>
-<input id="statistic-from-date" type="date" @bind="fromDate" />
+<input id="statistic-from-date" type="date" @bind="initialDate" @bind:after="() => loadDay()"/>
+
+
+<button class="sales-by-item" @onclick="HandleGetAllSales">Get all Sales</button>
+
+<table class="table">
+    <thead>
+        <tr>
+            <th>Varer</th>
+            <th>Solgt</th>
+        </tr>
+    </thead>
+</table>
+
+@foreach (KeyValuePair<string, int> pair in daySales)
+{
+    <tr>
+        <td>@pair.Key</td>
+        <td>@pair.Value</td>
+    </tr>
+}
+
+<meter class="bar" style="--bar-value:85%;" data-name="" title="Sold"></meter>
+
+
 
 @code {
 
     private DateTime fromDate;
 
+    private string handle;
+    
+    private Dictionary<string, int> totals = new Dictionary<string, int>();
+    
+    private Dictionary<string, int> daySales = new Dictionary<string, int>();
+
+    // private List<DateTime> allDays;
+
+    DateTime initialDate = DateTime.Now - TimeSpan.FromDays(1);
+    
+    DateTime selectedDate;
+    
     protected override async Task OnInitializedAsync()
     {
+        SalesLogic salesLogic = new SalesLogic(Http);
+        daySales = await salesLogic.GetAllSalesByItem(initialDate);
     }
+    
+    
+    private async Task loadDay()
+    {
+        SalesLogic salesLogic = new SalesLogic(Http);
+        daySales = await salesLogic.GetAllSalesByItem(selectedDate);
+    }
+    
+    
+    private async Task HandleGetAllSales()
+    {
+        await SLogic.GetAllSales(fromDate);
+    }
+
+    
+    private async Task HandleGetAllSalesByItem()
+    {
+        totals = await SLogic.GetAllSalesByItem(fromDate);
+    }
+    
 }

@@ -15,6 +15,8 @@ builder.Services.AddSingleton(_ => new HttpClient
 });
 builder.Services.AddScoped<LoginService>();
 builder.Services.AddBlazoredLocalStorage(); //local storage
+builder.Services.AddScoped<SalesLogic>();
+
 
 var app = builder.Build();
 
