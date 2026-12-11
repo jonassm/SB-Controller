@@ -9,8 +9,6 @@ public interface IItemRepo
     public void DeleteItem(string name);
 
     public List<Item> GetAllItems();
-
-    public List<Item> GetAllStock();
     
     public void UpdateItem(Item changedItem, string name);
 

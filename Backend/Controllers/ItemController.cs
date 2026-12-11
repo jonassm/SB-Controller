@@ -32,14 +32,6 @@ public class ItemController : ControllerBase
         return iRepo.GetAllItems(); //kalder GetAll fra Repo.
         //Inde i item får vi kun dem der er registreret, og er ligeglad med stock mængder osv, det foregår i storage.
     }
-
-    
-    [HttpGet]
-    [Route("getStock")]
-    public List<Item> GetAllStock()
-    {
-        return iRepo.GetAllStock(); //kald til repo
-    }
     
     [HttpDelete]
     [Route("delete/{name}")]

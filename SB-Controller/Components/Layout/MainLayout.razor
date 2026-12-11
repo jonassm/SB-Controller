@@ -1,9 +1,13 @@
 ﻿@inherits LayoutComponentBase
+@inject NavigationManager Nav
 
 <div class="page">
-    <header>
-        <NavMenu/>
-    </header>
+    @if (new Uri(Nav.Uri).AbsolutePath != "/")
+    { //lidt hjælp fra chatten. til ikke at vise navbar på main.
+        <header>
+            <NavMenu />
+        </header>
+    }
 
     <main>
         <article class="content px-4">

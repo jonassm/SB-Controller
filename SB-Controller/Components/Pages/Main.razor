@@ -1,4 +1,4 @@
-﻿@page "/Main"
+﻿@page "/"
 @using Core
 @rendermode InteractiveServer
 @inject HttpClient Http
@@ -7,24 +7,32 @@
 @using SB_Controller.Logic
 @inject LoginService Login;
 
-<h3>Main</h3>
-<button type="button" @onclick="HandleLogout">Log ud</button>
+<div class="mb-2"><button type="button" @onclick="HandleLogout">Log ud</button></div>
 
+<!--              bootstrap klasse  -->
+<div class="d-grid gap-2">
+    <button type="button" class="btn btn-success btn-lg" commandfor="purchase-popup" command="show-modal">
+        Lav køb
+    </button> </div>
 
-<select name="category" @bind="searchedCategory" @bind:after="ApplyFilters">
-    <option value="alle">Alle</option> <!--      bind after kalder funktionen når vi ændrer kategorien-->
-    @foreach (var category in Item.categories)
+<div class="d-flex flex-wrap justify-content-center gap-2 mb-3">
+    <button type="button" class="btn btn-primary btn-lg" @onclick='() => { searchedCategory = "alle"; ApplyFilters(); }'>Alle</button>
+    @foreach (string category in Item.categories)
     {
-        //Load vores hardcoded kategorier fra Item.cs ind.
-        <option value="@category">@category</option>
+        <button type="button" class="btn btn-dark btn-lg" @onclick="() => { searchedCategory = category; ApplyFilters(); }">@category</button>
+        <!--                             Knappen opdatere searchedCategory som vi bruger i ApplyFilters så den kan kalde det.-->
     }
-</select>
-<input @bind="searchedWord" @bind:after="ApplyFilters" placeholder="Søg..."/>
+</div>
 
-<button type="button" class="btn btn-primary"
-        commandfor="purchase-popup" command="show-modal">
-    Purchase
-</button>
+<div class="d-flex flex-wrap justify-content-center gap-2 mb-3">
+    <input @bind="searchedWord" @bind:after="ApplyFilters" placeholder="Søg..."/> </div>
+
+
+<div class="d-flex flex-wrap justify-content-center gap-2 mb-3">Antal varer i kurv: @(cartItems.Sum(ci => ci.Quantity))</div>
+<!--              Sum af hver quantity i cartItems. Dvs vi kan se kunden skal til at købe 10 øl.-->
+
+
+
 
 
 <dialog id="purchase-popup" aria-labelledby="purchase-title">
@@ -51,10 +59,12 @@
             commandfor="purchase-popup" command="close">
         Luk
     </button>
-    <button type="button" class="btn btn-secondary"
+    <button type="button" class="btn btn-success"
             @onclick="() => DoPurchase(cartItems)">
         Fuldend køb
     </button>
+    <button type="button" class="btn btn-warning"
+            @onclick="() => EmptyCart()">Tøm kurv</button>
 </dialog>
 
 
@@ -102,11 +112,14 @@ else if (loggedIn == true) //Hvis login er true.
         <div class="liste">
             @foreach (Item i in currentItems)
             {
+                int itemQuaCart = cartItems.FirstOrDefault(ci => ci.name == i.name)?.Quantity ?? 0;
+                //Find quantity i cartItems for hver item hvor navnet er det samme i cart item.
+                //First or default skriver nul hvis cartItems for det navn ikke findes, hvilket det jo ikke gør for de fleste ting.
                 <div class="item">
                     <!-- Få fat i image for item - vi benytter items kategori fra objektet til at determinere billedet. -->
                     <!-- Ude af scope - manuel tilføjelse af billeder per item, reele copyright beskytedde bileder etc. -->
                    
-                    <div class="itemNavn">@i.name</div>
+                    <div class="itemNavn">@i.name</div> <div class="amountCart">Antal i kurv: @itemQuaCart</div>
                     <div class="itemPrice">@i.price ,-kr</div>
                     <button class="addButton" @onclick="() => AddToCart(i)">+
                         <img src="@($"/img/{i.category}.png")" alt=""/>
@@ -144,11 +157,12 @@ else if (loggedIn == true) //Hvis login er true.
     
     private async Task loadItems() // til at loade items via HTTP til controller.
     {
-        items = await Http.GetFromJsonAsync<List<Item>>("api/item/getStock") //kun det i stock til main.
+        items = await Http.GetFromJsonAsync<List<Item>>("api/item/getAll")
+                //Før havde vi getStock kun, men det er nemmere at arbejde med stock tal hvis vi får alt - så kan vi sortere efter det.
                 ?? new List<Item>(); //null check - så crasher siden ikke hvis der ikke er noget fra http.
         
         getting = false; //nu har vi hentet, så...
-        currentItems = items; //sæt currentitems(viste) til items(alle).
+        ApplyFilters(); //sæt currentitems(viste) til items(alle). Det sker inde i applyfilters logikken, og her sikrer vi så at den sortering vi laver i applyfilters sker ved opstart.
     }
     
     private async Task HandleLogin()
@@ -191,7 +205,9 @@ else if (loggedIn == true) //Hvis login er true.
     }
     private void ApplyFilters()
     {
-        currentItems = ItemFilter.Apply(items, searchedCategory, searchedWord);
+        currentItems = ItemFilter.Apply(items, searchedCategory, searchedWord)
+            .OrderByDescending(i => i.curStore ?? 0) //sortere listen efter hvad vi har mest af - det nok det vi sælger mest.
+            .ToList();
         //Kald item filteret. currentItems skal være resultatet. Parameterne er items (alle items) og søgt kategori / søgt ord.
         //obs på currentItems ændres konstant af hvad items bliver. 
     }
@@ -251,5 +267,18 @@ else if (loggedIn == true) //Hvis login er true.
         }
         else //benyt javascript til at sende en alert fejl. samme som vi benyttede i clothplace.
             await JS.InvokeVoidAsync("alert", "Fejl!");
+    }
+
+    private async Task EmptyCart()
+    {
+        bool confirmed = await JS.InvokeAsync<bool>("confirm", "Vil du tømme kurven?");
+        //Spørg brugeren om de er sikre. VI bruger jsinvoke ligesom de andre steder, det en confirm type som så giver bool tilbage.
+        if (!confirmed)
+        { //Hvis nej, så gå tilbage.
+            return;
+        }
+//ellers -- samme kode som når dopurchase er lavet.
+        await LocStore.RemoveItemAsync("cart");
+        cartItems.Clear();
     }
 }

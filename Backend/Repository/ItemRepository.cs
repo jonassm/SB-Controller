@@ -42,21 +42,7 @@ public class ItemRepository : IItemRepo
         
         return allItems; //returner nu hvor vi har storage med.
     }
-
-    public List<Item> GetAllStock()
-    {
-        var names = _storageRepository.Find(s => s.CurrentStorage > 0)
-            //find først alt i storage hvor stock er over 0.
-            .Project(s => s.name)
-            //i project definere vi, at vi kun er interesseret i at bruge navnet.
-            .ToList();
-        //navnene kommer ind i en liste. Det vil altså sige at:
-        //                                                     var names er nu en liste fra Storage hvor at navnene er items hvor at storage er over nul.
-        //Den liste skal vi nu benytte ovre i vores item collection, så vi kun får fat i dem der er på begge lister.
-        var filter = Builders<Item>.Filter.In(item => item.name, names); //her comparer vi
-
-        return _itemRepository.Find(filter).ToList(); //selve kaldet.
-    }
+    
     public void AddItem(Item item)
     {
         var createStoragePost = new Storage
