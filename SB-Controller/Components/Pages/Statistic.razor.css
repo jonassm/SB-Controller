@@ -1,0 +1,17 @@
+.sales-axis,
+.sales-track {
+    height: 12rem;
+}
+
+.sales-axis {
+    flex: 0 0 2.5rem;
+}
+
+.sales-column {
+    flex: 1 0 5rem;
+    overflow-wrap: anywhere;
+}
+
+.sales-track {
+    background: repeating-linear-gradient(to top, var(--bs-border-color) 0 1px, transparent 1px 25%);
+}

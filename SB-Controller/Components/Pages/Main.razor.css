@@ -23,10 +23,10 @@
     margin-bottom: 0.50rem;
 }
 
-.addButton{
-    margin: 0rem;
-    padding: 0rem;
-    color: #000000;
+.addButton {
+    padding: 0;
+    border: 0;
+    color: black;
     background-color: #45c31b;
     font-weight: bold;
     font-size: 25px;
@@ -50,4 +50,7 @@
 .loginButton{
     padding: 0.5rem 0.5rem;
     margin: 0 auto;
+}
+.addButton img {
+    border: 8px solid #45c31b;
 }

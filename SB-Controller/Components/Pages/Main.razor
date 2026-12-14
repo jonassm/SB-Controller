@@ -122,9 +122,11 @@ else if (loggedIn == true) //Hvis login er true.
                    
                     <div class="itemNavn">@i.name</div> <div class="amountCart">Antal i kurv: @itemQuaCart</div>
                     <div class="itemPrice">@i.price ,-kr</div>
-                    <button class="addButton" @onclick="() => AddToCart(i)">+
-                        <img src="@($"/img/{i.category}.png")" alt=""/>
-                        </button>
+                    <button type="button" class="addButton"
+                            aria-label="@($"Læg {i.name} i kurven")" @onclick="() => AddToCart(i)">
+                        +
+                        <img class="d-block" src="@($"/img/{i.category}.png")" alt=""/>
+                    </button>
                 </div>
             }
         </div>

@@ -2,6 +2,7 @@
 
     <PropertyGroup>
         <TargetFramework>net10.0</TargetFramework>
+        <RequiresAspNetWebAssets>true</RequiresAspNetWebAssets>
         <Nullable>enable</Nullable>
         <ImplicitUsings>enable</ImplicitUsings>
         <RootNamespace>SB_Controller</RootNamespace>
@@ -10,7 +11,6 @@
     </PropertyGroup>
 
     <ItemGroup>
-      <ProjectReference Include="..\Backend\Backend.csproj" />
       <ProjectReference Include="..\Core\Core.csproj" />
     </ItemGroup>
 

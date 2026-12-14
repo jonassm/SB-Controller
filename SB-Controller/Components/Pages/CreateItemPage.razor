@@ -73,7 +73,7 @@
 
         if (response.IsSuccessStatusCode) //hvis response er 200, så..
         {
-            nav.NavigateTo("/Main"); //tilbage til Main når item er oprettet
+            nav.NavigateTo("/Admin"); //tilbage til Main når item er oprettet
         }
         else
         {
@@ -83,6 +83,6 @@
 
     private void Cancel()
     {
-        nav.NavigateTo("/Main");
+        nav.NavigateTo("/CreateItem");
     }
 }
