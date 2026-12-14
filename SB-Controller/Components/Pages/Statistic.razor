@@ -1,78 +1,60 @@
 ﻿@page "/Statistic"
-@using Core
-@using Logic
 @using SB_Controller.Logic
 @rendermode InteractiveServer
-@inject Blazored.LocalStorage.ILocalStorageService LocStore
-@inject NavigationManager nav
-@inject HttpClient Http
 @inject SalesLogic SLogic
 
 <h3>Statistic</h3>
 
-<label for="statistic-from-date">From date</label>
-<input id="statistic-from-date" type="date" @bind="selectedDate" @bind:after="loadDay"/>
+<div class="mb-3">
+    <label class="form-label" for="statistic-from-date">Dato</label>
+    <input id="statistic-from-date" class="form-control w-auto" type="date"
+           @bind="selectedDate" @bind:after="loadDay" />
+</div>
 
+@if (daySales.Count > 0)
+{
+    int maxSales = Math.Max(1, daySales.Values.Max());
 
-<button class="sales-by-item" @onclick="HandleGetAllSales">Get all Sales</button>
+    <figure>
+        <figcaption class="fw-semibold">Solgte enheder pr. vare</figcaption>
+        <div class="d-flex overflow-auto pt-3" role="region" aria-label="Salg pr. vare" tabindex="0">
+            <div class="sales-axis d-flex flex-column justify-content-between text-end pe-1 border-end border-secondary small" aria-hidden="true">
+                <span>@maxSales</span>
+                <span>0</span>
+            </div>
+            @foreach (KeyValuePair<string, int> sale in daySales.OrderByDescending(entry => entry.Value))
+            {
+                int percentage = (int)Math.Round(100.0 * sale.Value / maxSales);
 
-<table class="table">
-    <thead>
-        <tr>
-            <th>Varer</th>
-            <th>Solgt</th>
-        </tr>
-    </thead>
-    <tbody>
-        @foreach (KeyValuePair<string, int> pair in daySales)
-        {
-            <tr>
-                <td>@pair.Key</td>
-                <td>@pair.Value</td>
-            </tr>
-        }
-    </tbody>
-</table>
-
-<meter class="bar" style="--bar-value:85%;" data-name="" title="Sold"></meter>
-
-
+                <div class="sales-column text-center small" @key="sale.Key">
+                    <div class="sales-track d-flex align-items-end border-bottom border-secondary">
+                        <div class="bg-primary w-50 mx-auto" style="@($"height: {percentage}%")"></div>
+                    </div>
+                    <div class="px-1 mt-1">@sale.Key (@sale.Value)</div>
+                </div>
+            }
+        </div>
+    </figure>
+}
 
 @code {
+    private DateTime? selectedDate = DateTime.Today.AddDays(-1); //starter med statisik fra i går.
+    private Dictionary<string, int> daySales = new Dictionary<string, int>(); //sales laver vi som dict, det er også det det er i saleslogic.
 
-    private DateTime fromDate;
-
-    private string handle;
-    
-    private Dictionary<string, int> totals = new Dictionary<string, int>();
-    
-    private Dictionary<string, int> daySales = new Dictionary<string, int>();
-
-    // private List<DateTime> allDays;
-    
-    DateTime selectedDate = DateTime.Today.AddDays(-1);
-    
     protected override async Task OnInitializedAsync()
     {
-        loadDay();
+        await loadDay();
     }
- 
 
     private async Task loadDay()
     {
-        daySales = await SLogic.GetAllSalesByItem(selectedDate);
-    }
-    
-    
-    private async Task HandleGetAllSales()
-    {
-        await SLogic.GetAllSales(fromDate);
-    }
+        DateTime? date = selectedDate;
+        daySales.Clear(); //når vi vælger ny dag clearer vi det gamle.
 
-    
-    private async Task HandleGetAllSalesByItem()
-    {
-        totals = await SLogic.GetAllSalesByItem(fromDate);
+        Dictionary<string, int> sales = await SLogic.GetAllSalesByItem(date.Value);
+        if (date == selectedDate)
+        {
+            daySales = sales;
+        }
     }
-    
 }
