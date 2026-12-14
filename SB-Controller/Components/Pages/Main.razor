@@ -7,13 +7,14 @@
 @using SB_Controller.Logic
 @inject LoginService Login;
 
-<div class="mb-2"><button type="button" @onclick="HandleLogout">Log ud</button></div>
+<div class="mb-2">
+    <button type="button" @onclick="HandleLogout">Log ud</button>
+</div>
 
 <!--              bootstrap klasse  -->
-<div class="d-grid gap-2">
-    <button type="button" class="btn btn-success btn-lg" commandfor="purchase-popup" command="show-modal">
-        Lav køb
-    </button> </div>
+<div id="buyButton" class="d-grid gap-2">
+    <button type="button" class="btn btn-success btn-lg" commandfor="purchase-popup" command="show-modal">Indkøbsvogn</button> 
+</div>
 
 <div class="d-flex flex-wrap justify-content-center gap-2 mb-3">
     <button type="button" class="btn btn-primary btn-lg" @onclick='() => { searchedCategory = "alle"; ApplyFilters(); }'>Alle</button>
@@ -91,7 +92,7 @@
             </div>
 
             <!-- Submit/login knappen -->
-            <div>
+            <div class="loginButton">
                 <button type="submit" class="btn btn-primary">Login</button>
             </div>
         </form>
