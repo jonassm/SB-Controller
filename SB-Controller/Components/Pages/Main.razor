@@ -6,6 +6,7 @@
 @inject IJSRuntime JS
 @using SB_Controller.Logic
 @inject LoginService Login;
+@inject NavigationManager nav;
 
 <div class="mb-2">
     <button type="button" @onclick="HandleLogout">Log ud</button>
@@ -36,7 +37,7 @@
 
 
 
-<dialog id="purchase-popup" aria-labelledby="purchase-title">
+<dialog id="purchase-popup" aria-labelledby="purchase-title" @key="checkBuy">
     <h2 id="purchase-title">Cart</h2>
     <p>In cart:</p>
     <div class="liste_cart">
@@ -152,6 +153,7 @@ else if (loggedIn == true) //Hvis login er true.
     string? searchedWord = "";
     bool getting = true;
     bool loggedIn = false;
+    private int checkBuy;
     
     
     
@@ -267,6 +269,7 @@ else if (loggedIn == true) //Hvis login er true.
             await LocStore.RemoveItemAsync("cart"); //slet cart i localstorage
             cartItems.Clear(); //slet cart i den in-memory liste der er i den her kode.
             await JS.InvokeVoidAsync("alert", "Køb fuldført");
+            checkBuy++; //checkBuy er en key der bliver tjekket i cart dialogen. Når keyen ændrer sig lukkes dialogen.
         }
         else //benyt javascript til at sende en alert fejl. samme som vi benyttede i clothplace.
             await JS.InvokeVoidAsync("alert", "Fejl!");
@@ -283,5 +286,6 @@ else if (loggedIn == true) //Hvis login er true.
 //ellers -- samme kode som når dopurchase er lavet.
         await LocStore.RemoveItemAsync("cart");
         cartItems.Clear();
+        checkBuy++; //vi kan også benytte den her som iv gør i 272. måske ikke det bedste int navn, men det går her.
     }
 }
