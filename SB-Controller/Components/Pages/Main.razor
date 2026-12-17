@@ -8,8 +8,9 @@
 @inject LoginService Login;
 @inject NavigationManager nav;
 
-<div class="mb-2">
+<div class="mb-2 d-flex justify-content-between">
     <button type="button" class="btn btn-bronze btn-lg" @onclick="HandleLogout">Log ud</button>
+    <button type="button" @onclick='() => nav.NavigateTo("/admin")'>admin(debug)</button>
 </div>
 
 <!--              bootstrap klasse  -->
