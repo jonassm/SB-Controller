@@ -9,6 +9,30 @@
     padding: 1rem 20rem 1rem 20rem;
 }
 
+#cartAmount{
+    font-weight: bolder;
+    font-size: 2rem;
+    color: white;
+    background-color: #3c3c3c;
+    border-radius: 8px;
+    margin: 1rem 1rem;
+}
+
+.btn-success{
+    background-color: #8C5A3C;
+    color: black;
+    font-weight: bold;
+}
+
+.btn-bronze{
+    background-color: #8C5A3C;
+    color: Black;
+}
+
+.btn-bronze:hover{
+    background-color: #734831;
+}
+
 .item{
     background-color: black;
     color: white;
@@ -27,7 +51,7 @@
     padding: 0;
     border: 0;
     color: black;
-    background-color: #45c31b;
+    background-color: #8C5A3C;
     font-weight: bold;
     font-size: 25px;
 }
@@ -52,5 +76,5 @@
     margin: 0 auto;
 }
 .addButton img {
-    border: 8px solid #45c31b;
+    border: 8px solid #8C5A3C;
 }
