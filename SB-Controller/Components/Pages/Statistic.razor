@@ -3,10 +3,10 @@
 @rendermode InteractiveServer
 @inject SalesLogic SLogic
 
-<h3>Statistic</h3>
+<h3 class="text-white">Statistic</h3>
 
 <div class="mb-3">
-    <label class="form-label" for="statistic-from-date">Dato</label>
+    <label class="form-label text-white" for="statistic-from-date">Dato</label>
     <input id="statistic-from-date" class="form-control w-auto" type="date"
            @bind="selectedDate" @bind:after="loadDay" />
 </div>
@@ -15,7 +15,7 @@
 {
     int maxSales = Math.Max(1, daySales.Values.Max());
 
-    <figure>
+    <figure class="text-white">
         <figcaption class="fw-semibold">Solgte enheder pr. vare</figcaption>
         <div class="d-flex overflow-auto pt-3" role="region" aria-label="Salg pr. vare" tabindex="0">
             <div class="sales-axis d-flex flex-column justify-content-between text-end pe-1 border-end border-secondary small" aria-hidden="true">
