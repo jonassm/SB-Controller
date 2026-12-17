@@ -18,10 +18,10 @@
 </div>
 
 <div class="d-flex flex-wrap justify-content-center gap-2 mb-3">
-    <button type="button" class="btn btn-primary btn-lg" @onclick='() => { searchedCategory = "alle"; ApplyFilters(); }'>Alle</button>
+    <button type="button" class="btn btn-bronze btn-lg" @onclick='() => { searchedCategory = "alle"; ApplyFilters(); }'>Alle</button>
     @foreach (string category in Item.categories)
     {
-        <button type="button" class="btn btn-dark btn-lg" @onclick="() => { searchedCategory = category; ApplyFilters(); }">@category</button>
+        <button type="button" class="btn btn-bronze btn-lg" @onclick="() => { searchedCategory = category; ApplyFilters(); }">@category</button>
         <!--                             Knappen opdatere searchedCategory som vi bruger i ApplyFilters så den kan kalde det.-->
     }
 </div>
@@ -30,7 +30,7 @@
     <input @bind="searchedWord" @bind:after="ApplyFilters" placeholder="Søg..."/> </div>
 
 
-<div class="d-flex flex-wrap justify-content-center gap-2 mb-3">Antal varer i kurv: @(cartItems.Sum(ci => ci.Quantity))</div>
+<div class="d-flex flex-wrap justify-content-center gap-2 mb-3" id="cartAmount">Antal varer i kurv: @(cartItems.Sum(ci => ci.Quantity))</div>
 <!--              Sum af hver quantity i cartItems. Dvs vi kan se kunden skal til at købe 10 øl.-->
 
 
